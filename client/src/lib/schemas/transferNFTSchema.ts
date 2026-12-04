@@ -6,6 +6,7 @@
 
 import { z } from 'zod'
 import { isValidGalaChainAddress } from './transferSchema'
+import { tryNormalizeGalaChainAddress } from '@/lib/address'
 
 // Re-export address validation for consistency
 export { isValidGalaChainAddress }
@@ -24,7 +25,9 @@ export function createTransferNFTSchema(fromAddress: string) {
         'Please enter a valid GalaChain address (e.g., client|abc123... or 0x...)'
       )
       .refine(
-        (val) => val.toLowerCase() !== fromAddress.toLowerCase(),
+        (val) =>
+          (tryNormalizeGalaChainAddress(val) ?? val).toLowerCase() !==
+          (tryNormalizeGalaChainAddress(fromAddress) ?? fromAddress).toLowerCase(),
         'Cannot transfer to yourself'
       ),
   })

@@ -13,6 +13,7 @@ import { useCollectionMint } from '@/composables/useCollectionMint'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import FeeEstimate from '@/components/ui/FeeEstimate.vue'
 import BigNumber from 'bignumber.js'
+import { tryNormalizeGalaChainAddress } from '@/lib/address'
 
 interface Props {
   open: boolean
@@ -157,7 +158,7 @@ const mintDtoForEstimate = computed(() => {
       type: cls.type,
       additionalKey: cls.additionalKey,
     },
-    owner: effectiveRecipient.value,
+    owner: tryNormalizeGalaChainAddress(effectiveRecipient.value) ?? effectiveRecipient.value,
     quantity: new BigNumber(quantity.value).toString(),
   }
 })

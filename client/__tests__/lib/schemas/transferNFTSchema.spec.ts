@@ -14,13 +14,13 @@ describe('transferNFTSchema', () => {
     })
 
     it('should accept valid eth| prefixed addresses', () => {
-      expect(isValidGalaChainAddress('eth|abc123def456789012345678901234567890')).toBe(true)
-      expect(isValidGalaChainAddress('eth|a1b2c3d4e5f6789012345678901234567890')).toBe(true)
+      expect(isValidGalaChainAddress('eth|D1499B10A0e1F4912FD1d771b183DfDfBDF766DC')).toBe(true)
+      expect(isValidGalaChainAddress('eth|1234567890abcdef1234567890abcdef12345678')).toBe(true)
     })
 
     it('should accept valid 0x prefixed Ethereum addresses', () => {
       expect(isValidGalaChainAddress('0x1234567890abcdef1234567890abcdef12345678')).toBe(true)
-      expect(isValidGalaChainAddress('0xABCDEF1234567890abcdef1234567890ABCDEF12')).toBe(true)
+      expect(isValidGalaChainAddress('0xacdD23A624bba422057508cF3eFc7af6975f6ebF')).toBe(true)
     })
 
     it('should reject invalid addresses', () => {

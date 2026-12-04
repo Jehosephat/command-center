@@ -16,6 +16,7 @@ import BigNumber from 'bignumber.js'
 import { useNetworkStore } from '@/stores/network'
 import { GalaChainError, logError } from './galachainErrors'
 import { dtoOperationFor } from '@shared/dtoOperation'
+import { normalizeGalaChainAddress } from './address'
 
 /**
  * Get the token API URL based on selected network
@@ -271,7 +272,7 @@ export async function transfer(
 ): Promise<TokenBalance[]> {
   const dto = {
     from: from as UserRef,
-    to: to as UserRef,
+    to: normalizeGalaChainAddress(to) as UserRef,
     tokenInstance: {
       collection: tokenInstance.collection,
       category: tokenInstance.category,
@@ -304,7 +305,7 @@ export async function mint(
   const dto = {
     tokenClass,
     tokenInstance: '0',
-    owner: owner as UserRef,
+    owner: normalizeGalaChainAddress(owner) as UserRef,
     quantity: new BigNumber(quantity).toString(),
     uniqueKey: generateUniqueKey(),
   }
@@ -430,7 +431,7 @@ export async function createCollection(
     ...(input.maxSupply !== undefined && isFinite(Number(input.maxSupply)) && Number(input.maxSupply) > 0 && { maxSupply: new BigNumber(input.maxSupply).toString() }),
     ...(input.maxCapacity !== undefined && isFinite(Number(input.maxCapacity)) && Number(input.maxCapacity) > 0 && { maxCapacity: new BigNumber(input.maxCapacity).toString() }),
     ...(input.rarity && { rarity: input.rarity }),
-    ...(input.authorities && input.authorities.length > 0 && { authorities: input.authorities }),
+    ...(input.authorities && input.authorities.length > 0 && { authorities: input.authorities.map(a => normalizeGalaChainAddress(a)) }),
   }
 
   return signAndPost<TokenClass>(client, 'CreateTokenClass', dto)
@@ -497,7 +498,7 @@ export async function grantNftCollectionAuthorization(
 ): Promise<unknown> {
   const dto = {
     collection,
-    authorizedUser: authorizedUser as UserRef,
+    authorizedUser: normalizeGalaChainAddress(authorizedUser) as UserRef,
     uniqueKey: generateUniqueKey(),
   }
 
@@ -527,7 +528,7 @@ export async function createNftCollection(
     ...(input.maxSupply !== undefined && isFinite(Number(input.maxSupply)) && Number(input.maxSupply) > 0 && { maxSupply: new BigNumber(input.maxSupply).toString() }),
     ...(input.maxCapacity !== undefined && isFinite(Number(input.maxCapacity)) && Number(input.maxCapacity) > 0 && { maxCapacity: new BigNumber(input.maxCapacity).toString() }),
     ...(input.authorities && input.authorities.length > 0 && {
-      authorities: input.authorities.map(a => a as UserRef)
+      authorities: input.authorities.map(a => normalizeGalaChainAddress(a) as UserRef)
     }),
   }
 
