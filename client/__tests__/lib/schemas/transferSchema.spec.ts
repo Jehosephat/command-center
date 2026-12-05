@@ -19,17 +19,28 @@ describe('transferSchema', () => {
     })
 
     it('should accept valid eth| prefixed addresses', () => {
-      expect(isValidGalaChainAddress('eth|abc123def456789012345678901234567890')).toBe(true)
-      expect(isValidGalaChainAddress('eth|ABCDEF123456789012345678901234567890')).toBe(true)
+      expect(isValidGalaChainAddress('eth|D1499B10A0e1F4912FD1d771b183DfDfBDF766DC')).toBe(true)
+      expect(isValidGalaChainAddress('eth|acdd23a624bba422057508cf3efc7af6975f6ebf')).toBe(true)
+    })
+
+    it('should accept addresses with surrounding whitespace', () => {
+      expect(isValidGalaChainAddress(' eth|acdD23A624bba422057508cF3eFc7af6975f6ebF')).toBe(true)
+      expect(isValidGalaChainAddress('0xacdD23A624bba422057508cF3eFc7af6975f6ebF  ')).toBe(true)
+    })
+
+    it('should reject eth addresses with a bad checksum or wrong length', () => {
+      expect(isValidGalaChainAddress('eth|acdD23A624bba422057508cF3eFc7af6975f6EBF')).toBe(false)
+      expect(isValidGalaChainAddress('eth|abc123def456789012345678901234567890')).toBe(false)
+      expect(isValidGalaChainAddress('eth|0xacdD23A624bba422057508cF3eFc7af6975f6ebF')).toBe(false)
     })
 
     it('should accept valid 0x prefixed Ethereum addresses', () => {
-      expect(isValidGalaChainAddress('0x742d35Cc6634C0532925a3b844Bc9e7595f1b923')).toBe(true)
-      expect(isValidGalaChainAddress('0xABCDEF1234567890abcdef1234567890ABCDEF12')).toBe(true)
+      expect(isValidGalaChainAddress('0xacdD23A624bba422057508cF3eFc7af6975f6ebF')).toBe(true)
+      expect(isValidGalaChainAddress('0x1234567890abcdef1234567890abcdef12345678')).toBe(true)
     })
 
     it('should reject addresses without valid prefix', () => {
-      expect(isValidGalaChainAddress('abc123def456789012345678901234567890')).toBe(false)
+      expect(isValidGalaChainAddress('abc123def456789012345678901234567890')).toBe(false) // 36 chars, not an eth address
       expect(isValidGalaChainAddress('invalid|abc123')).toBe(false)
     })
 

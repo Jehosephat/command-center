@@ -4,43 +4,27 @@
 
 import { z } from 'zod'
 import BigNumber from 'bignumber.js'
+import { tryNormalizeGalaChainAddress } from '@/lib/address'
 
 /**
- * Validate that a string is a valid GalaChain address format
- * GalaChain addresses are in format: client|<hex> or eth|<hex>
+ * Validate that a string is a valid GalaChain address format.
+ * Accepts anything normalizeGalaChainAddress() can turn into a valid user ref:
+ * client|<hex id>, service|<hex id>, eth|<40 hex>, or a 0x-prefixed Ethereum address
+ * (surrounding whitespace and lowercase hex are fine; a bad checksum is not).
  */
 export function isValidGalaChainAddress(address: string): boolean {
-  // GalaChain addresses can be:
-  // - client|<hex> format
-  // - eth|<hex> format (Ethereum addresses)
-  // - Raw hex addresses (0x prefixed)
-
   if (!address || typeof address !== 'string') {
     return false
   }
-
-  const trimmed = address.trim()
-
-  // client|... or eth|... format
-  if (trimmed.includes('|')) {
-    const parts = trimmed.split('|')
-    if (parts.length !== 2) {
-      return false
-    }
-    const [prefix, hex] = parts
-    if (!['client', 'eth'].includes(prefix.toLowerCase())) {
-      return false
-    }
-    // Check hex part is valid (alphanumeric, at least 20 chars for Ethereum addresses)
-    return /^[a-fA-F0-9]{20,}$/.test(hex)
+  const normalized = tryNormalizeGalaChainAddress(address)
+  if (!normalized) {
+    return false
   }
-
-  // 0x prefixed Ethereum address
-  if (trimmed.startsWith('0x')) {
-    return /^0x[a-fA-F0-9]{40}$/.test(trimmed)
+  // client|/service| ids: hex, at least 20 chars
+  if (!normalized.startsWith('eth|')) {
+    return /^[a-fA-F0-9]{20,}$/.test(normalized.slice(normalized.indexOf('|') + 1))
   }
-
-  return false
+  return true
 }
 
 /**
@@ -89,7 +73,9 @@ export function createTransferSchema(maxBalance: string, fromAddress: string) {
         'Please enter a valid GalaChain address (e.g., client|abc123... or 0x...)'
       )
       .refine(
-        (val) => val.toLowerCase() !== fromAddress.toLowerCase(),
+        (val) =>
+          (tryNormalizeGalaChainAddress(val) ?? val).toLowerCase() !==
+          (tryNormalizeGalaChainAddress(fromAddress) ?? fromAddress).toLowerCase(),
         'Cannot transfer to yourself'
       ),
     amount: z

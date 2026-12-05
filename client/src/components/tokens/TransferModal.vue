@@ -8,6 +8,7 @@ import { useTransferToken } from '@/composables/useTransferToken'
 import LoadingSpinner from '@/components/ui/LoadingSpinner.vue'
 import FeeEstimate from '@/components/ui/FeeEstimate.vue'
 import BigNumber from 'bignumber.js'
+import { tryNormalizeGalaChainAddress } from '@/lib/address'
 
 interface Props {
   token: FungibleTokenDisplay | null
@@ -65,7 +66,7 @@ const transferDtoForEstimate = computed(() => {
   if (!props.token || !recipientAddress.value || !amount.value || !fromAddress.value) return null
   return {
     from: fromAddress.value,
-    to: recipientAddress.value,
+    to: tryNormalizeGalaChainAddress(recipientAddress.value) ?? recipientAddress.value,
     tokenInstance: {
       collection: props.token.collection,
       category: props.token.category,
